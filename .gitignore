@@ -104,3 +104,9 @@ slurm_logs
 **/anims
 **/animation
 **/animations
+
+# Local research context, downloaded archive, inference runs and IWM results
+/AGENTS.md
+/drop_ch_data/
+/outputs_local/
+/iwm_results/
