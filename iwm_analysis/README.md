@@ -1,7 +1,10 @@
 # Integrated Water Management · DROP evaluation
 
 Read the [protocol](RESEARCH_PROTOCOL.md) and [decisions](DECISIONS.md) first.
-The inventory, reproduction, comparison and [Phase 3B diagnostics](PHASE_3B.md) are implemented.
+Start with the [model selection report](reports/01_model_selection.md) for the current
+recommendation and the [Phase 3B diagnostics](PHASE_3B.md) for earlier exploration.
+The report uses relative PNG links and mathematical notation. Open in Markdown preview.
+Its CSV links resolve after generating the local evaluation tables.
 
 Run from the repository root with the existing DROP environment and the downloaded
 archive at `drop_ch_data/outputs/predictions_combined.zarr`. The scripts read the archive
@@ -12,6 +15,10 @@ directly. They do not use the training log directory or invoke a model.
 .venv/bin/python -m iwm_analysis.scripts.02_reproduce_drop
 .venv/bin/python -m iwm_analysis.scripts.03_compare_models
 .venv/bin/python -m iwm_analysis.scripts.04_event_diagnostics
+.venv/bin/python -m iwm_analysis.scripts.05_compare_minima
+.venv/bin/python -m iwm_analysis.scripts.06_model_selection validation
+.venv/bin/python -m iwm_analysis.scripts.06_model_selection confirmation
+.venv/bin/python -m iwm_analysis.scripts.07_selection_figures
 .venv/bin/python -m pytest -q iwm_analysis/tests tests/test_metrics.py
 ```
 
@@ -36,8 +43,8 @@ Coordinates locate the gauged HRU centroid in LV95 metres. Lake, dam and agricul
 attributes describe that HRU only. Upstream area covers the contributing catchment.
 Observation statistics use all finite values in the archive. For 1993–2023 a complete
 calendar year requires every day, including leap days. The inventory retains every station. Phase 3 applies the eligibility rules below.
-Files use double underscores to separate scope, content and period. Generated results,
-downloaded data and local assistant context stay out of Git.
+Files use double underscores to separate scope, content and period. Generated tables, downloaded data and local assistant context stay out of
+Git. The report includes five tracked PNGs for offline viewing.
 
 ## Phase 3 output guide
 

@@ -74,3 +74,13 @@ matching, gaps, threshold sensitivity and metric priorities before choosing a ro
   results. Previous daily evaluation included test gauges. Use only the selected
   split's test gauges for confirmation and report limitations. Review with Noah
   before starting the detailed study.
+
+## 2026-12-17 · Confirmation and scope
+
+The [report](reports/01_model_selection.md) records confirmation of routed random
+after the selection commit e9e6e0f. The 45 eligible test gauges have median
+whole-cycle errors of 25.7% (annual MQ) and 26.1% (seasonal MQ). Event count
+biases of −21.4% and −20.3% matter for retention estimates. Only four sites
+drain at most 25 km². Keep this limitation visible when applying the model.
+The local-minimum test results have now been examined. They cannot provide a
+fresh independent assessment of future changes to the event definition.
