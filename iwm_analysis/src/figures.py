@@ -18,11 +18,10 @@ NAMES = {
 
 
 def save(fig, folder, name):
-    """Write a screen image and vector version."""
+    """Write PNG only during exploratory analysis."""
     folder.mkdir(parents=True, exist_ok=True)
-    for ext in ["png", "pdf"]:
-        period = "1992-2023" if "observed-mq" in name else "1993-2023"
-        fig.savefig(folder / f"{name}__{period}.{ext}", dpi=145, bbox_inches="tight")
+    period = "1992-2023" if "observed-mq" in name else "1993-2023"
+    fig.savefig(folder / f"{name}__{period}.png", dpi=145, bbox_inches="tight")
     plt.close(fig)
 
 

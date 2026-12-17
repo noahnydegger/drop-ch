@@ -34,3 +34,17 @@ Record future decisions with date, rationale and affected outputs.
 
 The protocol records implementation choices for this first comparison. Review event
 matching, gaps, threshold sensitivity and metric priorities before choosing a routed run.
+
+## 2026-12-17 · Phase 3B
+
+- Prioritize reproduction of whole medium and high flood hydrographs. The intended
+  application is spatial transfer to ungauged outlets within hydrological Switzerland
+  under the existing DROP scope. Assess the evidence at small contributing areas.
+- Future retention analyses will use thresholds calculated from simulated daily
+  discharge. Evaluate observed hydrographs in physical units and separately examine
+  how deriving thresholds from each simulation affects event classification.
+- During exploration write PNG only. Reserve PDF for publication-ready work.
+- After selecting the model, examine dry-year candidates 2003, 2018 and 2022 and
+  wet-year candidates 2005 and others within the record. The selection rule for
+  additional wet years is open. The current example plots are illustrative.
+- The researcher chooses the model after review. Test event data remain reserved.

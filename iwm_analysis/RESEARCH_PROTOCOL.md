@@ -117,12 +117,19 @@ opportunity for storage subject to ecological, diversion and capacity constraint
 All summaries give gauges equal weight. Size counts rows and count counts defined
 values. Absolute bias takes the magnitude at each gauge before summarizing.
 
-## 3. Review before detailed analysis
+## 3B. Whole-event diagnostics
 
-Inspect gauges with zero hits, long matched lags or large volume errors. Discuss
-short interruptions, acceptable lag, missing flood peaks, and 29 February sensitivity.
-Choose priorities for detection, excess volume, timing and peak error together before
-selecting a routed model. Preserve test events for confirmation. Subsequent phases
-cover detailed catalogues, seasonality, spatial patterns including AG and ZH, low-flow
-duration, deficit volume, low quantiles and annual seven-day minima. Any retention
-experiment requires a separate decision.
+Use [the Phase 3B methods and findings](PHASE_3B.md) for the paired routed comparison,
+sensitivity to event rules and evidence available for ungauged HRUs. Include complete
+observed hydrographs between threshold crossings even when the simulation misses an
+event. Evaluate large and medium events separately. Run the simulated-threshold
+comparison alongside the physical discharge diagnostics.
+
+## 4. After model selection
+
+Preserve test event results for independent confirmation after fixing the model and
+evaluation rules. Report area and headwater representation before interpreting results
+at small outlets. Compare 2003, 2018 and 2022 with 2005 and other wet years selected
+using a reproducible criterion still to be agreed. Check local conditions before grouping
+sites by year. Further work includes AG and ZH, low-flow duration, deficit volume, low
+quantiles and annual seven-day minima. Retention experiments require a separate decision.

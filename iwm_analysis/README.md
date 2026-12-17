@@ -1,7 +1,7 @@
 # Integrated Water Management · DROP evaluation
 
 Read the [protocol](RESEARCH_PROTOCOL.md) and [decisions](DECISIONS.md) first.
-The inventory, reproduction and preliminary comparison are implemented.
+The inventory, reproduction, comparison and [Phase 3B diagnostics](PHASE_3B.md) are implemented.
 
 Run from the repository root with the existing DROP environment and the downloaded
 archive at `drop_ch_data/outputs/predictions_combined.zarr`. The scripts read the archive
@@ -11,6 +11,7 @@ directly. They do not use the training log directory or invoke a model.
 .venv/bin/python -m iwm_analysis.scripts.01_inspect_data
 .venv/bin/python -m iwm_analysis.scripts.02_reproduce_drop
 .venv/bin/python -m iwm_analysis.scripts.03_compare_models
+.venv/bin/python -m iwm_analysis.scripts.04_event_diagnostics
 .venv/bin/python -m pytest -q iwm_analysis/tests tests/test_metrics.py
 ```
 
@@ -44,7 +45,7 @@ Under `iwm_results/03_model_comparison/`, start with `coverage/` for gauge eligi
 ranked observed maxima and seasonal curves. The annual tables include ineligible years
 for auditing. Only eligible years have ranks. The threshold reference includes 1992.
 
-Both `daily/` and `mini_floods/` contain PNG and PDF figures and CSV tables.
+Both `daily/` and `mini_floods/` contain PNG figures and CSV tables.
 The daily table uses all-flow and observed high-flow samples. Mini-flood tables use
 long-term and seasonal MQ and omit all gauges in either test set. See the protocol
 for the score definitions, minimum years and matching assumptions.

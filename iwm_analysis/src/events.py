@@ -46,24 +46,29 @@ class Events(NamedTuple):
     censored: int
 
 
-def detect(flow, baseline, hq2):
-    """Exclude runs touching unknown days or boundaries and runs reaching HQ2."""
+def detect(flow, baseline, hq2, *, min_days=1, bridge=0, high=False):
+    """Find complete MQ excursions. Optionally join short valid dips before classifying peaks."""
     valid = np.isfinite(flow) & np.isfinite(baseline)
     above = valid & (flow > baseline)
     edges = np.flatnonzero(np.diff(above, prepend=False, append=False))
     start, end = edges[::2], edges[1::2]
+    if bridge and len(start):
+        gaps = start[1:] - end[:-1]
+        missing = np.r_[0, np.cumsum(~valid)]
+        join = (gaps <= bridge) & (missing[start[1:]] == missing[end[:-1]])
+        start, end = start[np.r_[True, ~join]], end[np.r_[~join, True]]
     padded = np.r_[False, valid, False]
     complete = padded[start] & padded[end + 1]
     start, end = start[complete], end[complete]
     peaks = np.array([a + flow[a:b].argmax() for a, b in zip(start, end, strict=True)], dtype=int)
-    keep = flow[peaks] < hq2
+    keep = (flow[peaks] >= hq2 if high else flow[peaks] < hq2) & (end - start >= min_days)
     start, end, peaks = start[keep], end[keep], peaks[keep]
     cumulative = np.r_[0.0, np.cumsum(np.where(above, flow - baseline, 0.0), dtype=float)]
     volume = (cumulative[end] - cumulative[start]) * 86400
     return Events(start, end, peaks, volume, int((~complete).sum()))
 
 
-def match(obs, sim):
+def match(obs, sim, *, max_lag=None):
     """Greedily pair by most overlapping days, then smallest peak lag, then earliest."""
     candidates = []
     j = 0
@@ -73,7 +78,9 @@ def match(obs, sim):
         k = j
         while k < len(sim.start) and sim.start[k] < b:
             overlap = min(b, sim.end[k]) - max(a, sim.start[k])
-            candidates.append((-overlap, abs(sim.peak[k] - obs.peak[i]), i, k))
+            lag = abs(sim.peak[k] - obs.peak[i])
+            if max_lag is None or lag <= max_lag:
+                candidates.append((-overlap, lag, i, k))
             k += 1
     left, right = set(), set()
     pairs = []
