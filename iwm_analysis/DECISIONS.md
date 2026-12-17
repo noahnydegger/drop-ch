@@ -18,3 +18,19 @@ Review the inventory and reproduction before implementing model comparison. Agre
 the selection and confirmation samples, coverage rules, event definitions and decision
 criteria before calculating new scores. Review the comparison before detailed analysis.
 Record future decisions with date, rationale and affected outputs.
+
+## 2026-12-17 · Comparison
+
+- Require at least 90% valid days per calendar year. Require 5 qualifying years for
+  general metrics, 10 for high flows and events, and 20 to estimate daily HQ2.
+- Compare all gauges by subset, run paired within-split comparisons and compare routed
+  models on common validation stations. Keep test event results for confirmation.
+- Include both instant series. Use a colour-vision-friendly palette with text and symbols.
+- Use one long-term observed mean and a seasonal mean. For the seasonal curve, first
+  calculate centred 31-day means and then average by calendar date over years at each
+  gauge. This supersedes the earlier 30-day and individual-year options.
+- Use all qualifying observed annual maxima to estimate the discharge with annual
+  exceedance probability 0.5. The daily threshold is distinct from instantaneous HQ2.
+
+The protocol records implementation choices for this first comparison. Review event
+matching, gaps, threshold sensitivity and metric priorities before choosing a routed run.

@@ -1,7 +1,7 @@
 # Integrated Water Management · DROP evaluation
 
 Read the [protocol](RESEARCH_PROTOCOL.md) and [decisions](DECISIONS.md) first.
-Only the inventory and KGE reproduction are implemented.
+The inventory, reproduction and preliminary comparison are implemented.
 
 Run from the repository root with the existing DROP environment and the downloaded
 archive at `drop_ch_data/outputs/predictions_combined.zarr`. The scripts read the archive
@@ -10,6 +10,7 @@ directly. They do not use the training log directory or invoke a model.
 ```sh
 .venv/bin/python -m iwm_analysis.scripts.01_inspect_data
 .venv/bin/python -m iwm_analysis.scripts.02_reproduce_drop
+.venv/bin/python -m iwm_analysis.scripts.03_compare_models
 .venv/bin/python -m pytest -q iwm_analysis/tests tests/test_metrics.py
 ```
 
@@ -33,6 +34,24 @@ library versions and settings. The metadata hash does not verify individual Zarr
 Coordinates locate the gauged HRU centroid in LV95 metres. Lake, dam and agricultural
 attributes describe that HRU only. Upstream area covers the contributing catchment.
 Observation statistics use all finite values in the archive. For 1993–2023 a complete
-calendar year requires every day, including leap days. No station has been excluded.
+calendar year requires every day, including leap days. The inventory retains every station. Phase 3 applies the eligibility rules below.
 Files use double underscores to separate scope, content and period. Generated results,
 downloaded data and local assistant context stay out of Git.
+
+## Phase 3 output guide
+
+Under `iwm_results/03_model_comparison/`, start with `coverage/` for gauge eligibility,
+ranked observed maxima and seasonal curves. The annual tables include ineligible years
+for auditing. Only eligible years have ranks. The threshold reference includes 1992.
+
+Both `daily/` and `mini_floods/` contain PNG and PDF figures and CSV tables.
+The daily table uses all-flow and observed high-flow samples. Mini-flood tables use
+long-term and seasonal MQ and omit all gauges in either test set. See the protocol
+for the score definitions, minimum years and matching assumptions.
+
+- `station-scores` holds one row per gauge, split, series and regime.
+- `combined-subsets` and `by-subset` summarize across gauges and within each subset.
+- `within-split` differences use routed minus benchmark.
+- `shared-validation` contains routed scores, random minus hard and summaries.
+- Each manifest records the input archive, metadata checksum, Git state, Python
+  source hashes, library versions and run settings. It contains no discharge series.

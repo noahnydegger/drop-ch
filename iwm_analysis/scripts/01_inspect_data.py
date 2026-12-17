@@ -5,6 +5,7 @@ import xarray as xr
 
 from iwm_analysis.src.archive import ARCHIVE, RESULTS, SPLITS, gauges, write_manifest
 from iwm_analysis.src.inventory import build_inventory
+from iwm_analysis.src.palette import SUBSETS
 
 
 def plot_coverage(ds, stations, folder):
@@ -18,7 +19,7 @@ def plot_coverage(ds, stations, folder):
         stations.centroid_east_m,
         stations.centroid_north_m,
         c=stations.coverage_pct,
-        cmap="viridis",
+        cmap="cividis",
         s=15,
         vmin=0,
         vmax=100,
@@ -28,13 +29,14 @@ def plot_coverage(ds, stations, folder):
     for ax, split in zip(axes[1:], SPLITS, strict=True):
         ax.set_title(f"Routed · {split} split")
         subset = stations[f"subset_routed_{split}"]
-        for key, color in [("training", "#64748b"), ("validation", "#008674"), ("test", "#c34619")]:
+        for key, (color, marker) in SUBSETS.items():
             points = stations.loc[subset == key]
             ax.scatter(
                 points.centroid_east_m,
                 points.centroid_north_m,
                 s=15,
                 color=color,
+                marker=marker,
                 label=f"{key.title()} ({len(points)})",
             )
         ax.legend(

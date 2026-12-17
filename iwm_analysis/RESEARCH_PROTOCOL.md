@@ -28,57 +28,101 @@ region contains 3,098 HRUs, of which 35 have gauges. Retain all 273 gauges in th
   untrained routing and evaporation networks. The actual instantaneous sum is
   `Q_instant_pred_m3s`. Keep these distinct in subsequent comparisons.
 
-## 2. Model comparison — design to review
+## 2. Preliminary model comparison
 
-Compare routed, instant and lumped within the random and hard splits. No easy outputs
-are present. Pair models on identical gauges and dates. Report per-gauge results,
-sample sizes, missing or undefined scores, station medians, quartiles and paired differences.
-Keep all-station summaries descriptive. Report training, validation and test separately.
+### Archive and splits
+
+The [2025 preprint](https://doi.org/10.22541/au.176410929.91946608/v1) includes a third
+split, CS-E, testing on Limmat and Birs. Figure 4 reports median KGE of 0.48 for lumped
+and 0.71 for routed. The [current README](../README.md#experiments) and
+[2026 archive](https://doi.org/10.3929/ethz-c-000808810) cover random and hard.
+Commit [4059e9b](https://github.com/bask0/drop-ch/commit/4059e9b) removed easy from
+the launch scripts. The reason for changing the paper's design is undocumented in
+these sources. Retain the preprint values as historical context only.
 
 | Split | Training | Validation | Test |
 |---|---:|---:|---:|
 | Random | 163 | 55 | 55 |
 | Hard | 179 | 59 | 35 |
-| Shared membership in both splits | 103 | 10 | 6 |
+| Shared membership in both | 103 | 10 | 6 |
 
-The hard test set represents the Rhône. Different test populations prevent direct
-ranking by their medians. A proposed direct comparison uses the 10 common validation
-gauges with within-split benchmarks for context. Only six gauges are held out for testing
-in both configurations. Their representativeness is limited. Original aggregate test
-KGE is already known. Reserve new test event results for confirmation after selection.
-Avoid using test gauges from either split in a cross-split selection criterion.
+Compare four series per split. Routed and lumped use Q_pred_m3s. Both instant series
+come from the same runoff model in each split. Instant sum uses Q_instant_pred_m3s
+and accumulates runoff with no travel delay. Instant paper uses Q_pred_m3s as in
+the reproduction above. Differences between trained routed and instant models
+can also reflect differences in learned runoff.
 
-Candidate measures include RMSE, MAE, NSE, KGE and components, percentage volume bias,
-upper flow quantiles, mini-flood count, peak and timing errors and excess volume.
-Report physical units and normalized errors across catchment sizes. Define flow regimes
-from observations to compare daily errors on identical dates. Restricting the range can
-destabilize NSE and KGE. Report sample size and flag undefined metrics. Review the trade-offs
-with Noah before choosing a routed configuration.
+1. Summarize station scores for all eligible gauges and separately by subset.
+2. Subtract each benchmark from routed within split at each gauge.
+3. Subtract routed hard from routed random at the same shared validation gauges.
+   Use this small paired sample to inform selection. A difference of medians can
+   differ from the median paired difference. Never rank splits by unrelated test sets.
 
-## 3. Detailed analysis after selection
+### Samples and thresholds
 
-Use the same observed station thresholds for both series. Classify the whole event
-as a mini-flood only when MQ < peak < HQ2. Exclude the entire event when it reaches
-or exceeds HQ2. Derive a daily two-year return level from observed annual maxima
-using an agreed method. Later compare with [FOEN flood statistics](https://www.bafu.admin.ch/de/hochwasserstatistik),
-checking time resolution, period and station correspondence first.
+Require 329 valid observed days in a regular calendar year and 330 in a leap year
+(≥90%). Pair on valid days only. Predictions are complete across the scoring period.
+No interpolation of discharge. Eligibility counts need not be consecutive.
 
-Proposed first method: detect consecutive days above MQ independently in each series,
-flag events truncated by missing data or record boundaries and match events one to one.
-Report misses and false alarms alongside matched peak, onset, duration, frequency,
-volume and seasonal errors. Positive peak lag means late simulation, in whole days.
-For daily means in m³/s, excess volume in m³ is 86,400 times the sum of max(Q − MQ, 0)
-over event days. Physical diversion limits and ecological requirements would constrain
-how much could be stored.
+| Purpose | Years considered | Minimum qualifying years |
+|---|---|---:|
+| General daily fit | 1993–2023 | 5 |
+| High-flow days and events | 1993–2023 | 10 |
+| Daily HQ2 needed for mini-floods | 1992–2023 | 20 |
 
-Later examine spatial patterns including AG and ZH, seasonal performance and low flows.
-Consider low-flow duration, deficit volume, low quantiles and annual seven-day minima.
-Use findings to guide a separate discussion of possible adaptations.
+For high flows use observed discharge at or above the 98th percentile of valid evaluation
+days per gauge. Include all ties. This follows DROP's upper 2% concept with a percentile
+threshold in place of a fixed rank count. For reference thresholds use all qualifying
+observations including 1992. Rank the annual maxima of daily mean discharge from largest
+to smallest. Use [Weibull plotting positions](https://pubs.usgs.gov/of/1998/0626/report.pdf#page=20),
+p = rank / (N + 1), with one rank per year and linear interpolation in probability at
+p = 0.5. This empirical daily HQ2 equals the median annual maximum. A qualifying
+incomplete year can miss its true maximum. Compare with official peak-based values later.
 
-## Open before new evaluation
+Use the same observed thresholds for simulations. Long-term MQ weights each eligible
+observed day equally. For seasonal MQ, calculate centred means using 15 days either
+side of each date, including the centre. Require 28 valid observations out of 31
+(applying the 90% convention locally). Windows span calendar years. Average the
+available window means for each month and day, weighting years equally. Keep 29 February
+separate and report contributing window counts. This is a retrospective diagnostic.
 
-- Selection criteria, geographic representativeness and independent confirmation sample.
-- Evaluation and threshold reference periods, minimum coverage, treatment of incomplete
-  years, annual block definition, daily HQ2 estimator and uncertainty.
-- Separate high-flow definition, event separation, matching tolerance, split or merged
-  events, ties and gaps. Test with synthetic hydrographs before use.
+### Screening events before selection
+
+Withhold gauges belonging to **either** test set from preliminary event scoring. Detect
+runs separately in observations and simulations on the same valid days. A run consists
+of consecutive days strictly above MQ. A day at or below MQ separates events. Keep a
+run only if its entire peak is below daily HQ2. Exclude runs touching gaps or analysis
+boundaries. Allow year crossings. The first day wins a tied peak.
+
+Match overlapping intervals one to one, greedily taking largest overlaps first,
+breaking ties by smallest absolute peak lag and then chronological order. No lag
+cutoff. This can match widely separated peaks in long events. Misses and false
+alarms enter detection and volume statistics. Peak, timing and duration errors
+use matched events only. Matching can select different events for different models.
+The exact matching and window completeness rules are working choices for review.
+
+### Reading the tables
+
+Daily fit includes RMSE, MAE (m³/s), RMSE divided by the observed sample mean, NSE,
+KGE and its components. Differences and signed errors use simulated minus observed.
+PBIAS equals 100 times the difference in total discharge divided by the observed total.
+For mini-floods, daily scores use all observed event days. Narrow flow ranges can make
+NSE or KGE unstable. Undefined scores stay empty.
+
+Detection F1 = 2 hits / (observed count + simulated count). Rates use valid exposure
+days divided by 365.2425. Positive lag means late. Each event's excess volume in m³
+is 86,400 times the sum of daily discharge above the baseline in m³/s. Excess bias
+compares the two complete catalogues, including unmatched events. It measures an
+opportunity for storage subject to ecological, diversion and capacity constraints.
+All summaries give gauges equal weight. Size counts rows and count counts defined
+values. Absolute bias takes the magnitude at each gauge before summarizing.
+
+## 3. Review before detailed analysis
+
+Inspect gauges with zero hits, long matched lags or large volume errors. Discuss
+short interruptions, acceptable lag, missing flood peaks, and 29 February sensitivity.
+Choose priorities for detection, excess volume, timing and peak error together before
+selecting a routed model. Preserve test events for confirmation. Subsequent phases
+cover detailed catalogues, seasonality, spatial patterns including AG and ZH, low-flow
+duration, deficit volume, low quantiles and annual seven-day minima. Any retention
+experiment requires a separate decision.

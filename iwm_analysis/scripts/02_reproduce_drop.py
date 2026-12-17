@@ -6,6 +6,7 @@ import pandas as pd
 import xarray as xr
 
 from iwm_analysis.src.archive import ARCHIVE, MODELS, RESULTS, SPLITS, gauges, write_manifest
+from iwm_analysis.src.palette import MODELS as COLORS
 from project.utils.metrics import compute_metrics
 
 # Values printed to two decimal places in the repository figure.
@@ -58,7 +59,7 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(8, 3.6), sharey=True, layout="constrained")
     for ax, split in zip(axes, SPLITS, strict=True):
         rows = checks.set_index("model").loc[[f"{m}_{split}" for m in MODELS]]
-        ax.bar(MODELS, rows.median_kge, color=["#516784", "#bf651a", "#00796e"], width=0.6)
+        ax.bar(MODELS, rows.median_kge, color=[COLORS["lumped"], COLORS["instant_paper"], COLORS["routed"]], width=0.6)
         ax.scatter(MODELS, rows.figure_kge, marker="_", s=450, linewidth=2, color="#15202e", label="Original figure")
         for x, value in enumerate(rows.median_kge):
             ax.text(x, value + 0.03, f"{value:.3f}", ha="center")
