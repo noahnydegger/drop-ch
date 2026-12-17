@@ -168,3 +168,23 @@ seasonal mini-flood peak in the year closest to 2005, preferring cycles of at le
 three days. Plot all four definitions on the same timeline. Dates in the event
 table refer to the first and last included days, and unlabelled intervals may
 include incomplete or out-of-range events.
+
+## Model selection and confirmation · 17 December 2026
+
+[Script 06](scripts/06_model_selection.py) supersedes the earlier exploratory comparisons
+for selection. Use annual MQ (one mean over all eligible reference days) and seasonal MQ
+(the calendar-date mean of centred 31-day means). Only score local-minimum cycles.
+Retain the Phase 3C coverage, detection, matching and observed-window definitions.
+
+Exclude the union of test gauges during selection. Compare routed to each benchmark
+on the same validation gauges within each split. Compare routed splits on the common
+eligible validation gauges only. Primary error is 100 times summed absolute daily
+discharge error divided by summed observed discharge across all observed mini-flood
+days per gauge. Count strict wins and report median paired differences separately by
+baseline. Use daily fit, observed P98 days, peaks, volumes, timing, detection and a
+paired-period simulated-threshold audit for context. Keep training descriptive.
+
+The [selection record](reports/selection.json) fixes the candidate and confirmation
+scope. Evaluate its own test gauges only, with unchanged filters and metrics. This
+is a spatial check of the selected run. Daily test metrics were previously available.
+Do not tune on the confirmation results. Carry uncertainties forward to detailed work.

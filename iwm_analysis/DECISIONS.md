@@ -57,3 +57,20 @@ matching, gaps, threshold sensitivity and metric priorities before choosing a ro
   cycles whose peak is strictly above MQ on the peak day and strictly below HQ2.
   Include the full cycle in hydrograph scoring and only positive excess in excess volume.
 - Keep replies concise. Link to PNG files without embedding them in chat.
+
+## 2026-12-17 · Model selection before test event evaluation
+
+- Prepare an internal English research report in Markdown that can later be developed
+  into a manuscript. Describe DROP briefly. Defer literature review, final event and
+  extractable volume definitions, and dry and wet year comparisons.
+- Use only local minima for this report and extend scoring to all eight archived
+  discharge series. Label the two multi-year references **annual mean (annual MQ)**
+  and **seasonal mean (seasonal MQ)**. Retain earlier exploratory outputs separately.
+- [Freeze routed random for confirmation](reports/selection.json). It fits the
+  within-network application and has lower whole-cycle error at 7/8 shared validation
+  gauges under annual MQ and 6/8 under seasonal MQ. Hard has slightly smaller
+  seasonal peak and volume errors and smaller absolute daily HQ2 errors.
+- The model and scoring rules are fixed before inspecting new local-minimum test
+  results. Previous daily evaluation included test gauges. Use only the selected
+  split's test gauges for confirmation and report limitations. Review with Noah
+  before starting the detailed study.

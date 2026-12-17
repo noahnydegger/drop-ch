@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-17",
+  "routed_split": "random",
+  "purpose": "Within-network daily discharge at outlets without a local training target",
+  "selection": "Exclude test gauges from either split. Compare paired whole-cycle absolute hydrograph error on the eight shared eligible validation gauges, separately for annual and seasonal MQ.",
+  "validation_random_wins": {"annual": 7, "seasonal": 6},
+  "validation_paired_random_minus_hard_pp": {"annual": -7.088, "seasonal": -4.765},
+  "confirmation": "Use only routed_random at its own test gauges. Apply unchanged coverage, daily P98, local-minimum cycles, observed and simulated threshold audit. Describe distributions without re-ranking or a post hoc pass threshold."
+}
