@@ -68,6 +68,37 @@ def detect(flow, baseline, hq2, *, min_days=1, bridge=0, high=False):
     return Events(start, end, peaks, volume, int((~complete).sum()))
 
 
+def minima_events(flow, baseline, hq2, *, min_days=1):
+    """Keep complete trough-to-trough cycles whose first peak satisfies MQ < Q < HQ2.
+
+    Each minimum belongs to the following interval. Ignore zero changes when
+    finding reversals, but retain every day when computing volumes and duration.
+    """
+    valid = np.isfinite(flow) & np.isfinite(baseline)
+    edges = np.flatnonzero(np.diff(valid, prepend=False, append=False))
+    cycles = []
+    censored = 0
+    for a, b in zip(edges[::2], edges[1::2], strict=True):
+        # Indices refer to the day immediately BEFORE each nonzero change.
+        changes = a + np.flatnonzero(np.diff(flow[a:b]))
+        rising = flow[changes + 1] > flow[changes]
+        troughs = changes[1:][~rising[:-1] & rising[1:]]
+        peaks = changes[:-1][rising[:-1] & ~rising[1:]] + 1
+        # Exactly one crest lies between each pair of successive troughs.
+        if len(troughs) < 2:
+            censored += len(peaks)
+            continue
+        interior = peaks[(peaks > troughs[0]) & (peaks < troughs[-1])]
+        censored += len(peaks) - len(interior)
+        cycles.append(np.stack([troughs[:-1], troughs[1:], interior]))
+    start, end, peak = np.concatenate(cycles, axis=1) if cycles else np.empty((3, 0), dtype=int)
+    keep = (flow[peak] > baseline[peak]) & (flow[peak] < hq2) & (end - start >= min_days)
+    start, end, peak = start[keep], end[keep], peak[keep]
+    excess = np.where(valid, np.maximum(flow - baseline, 0), 0)
+    total = np.r_[0.0, np.cumsum(excess, dtype=float)]
+    return Events(start, end, peak, (total[end] - total[start]) * 86400, censored)
+
+
 def match(obs, sim, *, max_lag=None):
     """Greedily pair by most overlapping days, then smallest peak lag, then earliest."""
     candidates = []
@@ -92,9 +123,9 @@ def match(obs, sim, *, max_lag=None):
     return np.array(pairs, dtype=int).reshape(-1, 2).T
 
 
-def event_scores(obs, sim, baseline, hq2, observed):
+def event_scores(obs, sim, baseline, hq2, observed, *, detector=detect):
     """Summarize all detected events, matched errors and daily fit on observed event days."""
-    predicted = detect(sim, baseline, hq2)
+    predicted = detector(sim, baseline, hq2)
     i, j = match(observed, predicted)
     n, m, h = len(observed.start), len(predicted.start), len(i)
     obs_days = np.zeros(len(obs), dtype=bool)

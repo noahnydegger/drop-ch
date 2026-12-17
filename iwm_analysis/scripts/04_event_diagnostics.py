@@ -3,7 +3,7 @@
 import pandas as pd
 import xarray as xr
 
-from iwm_analysis.src.archive import ARCHIVE, RESULTS, SPLITS, SUBSETS, gauges, write_manifest
+from iwm_analysis.src.archive import ARCHIVE, RESULTS, SPLITS, write_manifest
 from iwm_analysis.src.comparison import COVERAGE, MIN_YEARS, calendar
 from iwm_analysis.src.diagnostics import (
     CLASSES,
@@ -13,36 +13,16 @@ from iwm_analysis.src.diagnostics import (
     curves,
     observed_windows,
     sensitivity,
+    station_data,
     summarize_windows,
     threshold_audit,
 )
 from iwm_analysis.src.events import detect
 from iwm_analysis.src.hydrographs import comparison_plot, disagreement_map, examples, support_plot
-from iwm_analysis.src.scale import network, ungauged_check
+from iwm_analysis.src.scale import ungauged_check
 
 OUT = RESULTS / "03b_event_diagnostics"
 FLAGS = {100125, 145055}
-
-
-def station_data(ds):
-    """Read only routed discharge and delineate samples without using Phase 3 CSVs."""
-    sites = network(ds)
-    gauged = gauges(ds)
-    obs = gauged.Q_obs_m3s.transpose("time", "hru").to_pandas().astype(float)
-    eligible = obs.notna().groupby(obs.index.year).mean() >= COVERAGE
-    sites["years_ref"] = eligible.sum()
-    sites["years_eval"] = eligible.loc[1993:].sum()
-    available = (sites.years_ref >= MIN_YEARS["hq2"]) & (sites.years_eval >= MIN_YEARS["high_flows"])
-    runs = {}
-    for split in SPLITS:
-        run = gauged.sel(model=f"routed_{split}")
-        sites[split] = run.subset.to_pandas().map(SUBSETS)
-        runs[split] = run.Q_pred_m3s.sel(time=slice("1993", "2023")).transpose("time", "hru").to_pandas().astype(float)
-    sites["event_screen"] = available & ~sites[list(SPLITS)].eq("test").any(axis=1)
-    for split in SPLITS:
-        sites[f"{split}_validation"] = sites.event_screen & sites[split].eq("validation")
-    sites["shared"] = sites.random_validation & sites.hard_validation
-    return sites, obs, runs
 
 
 def analyze(sites, obs, runs):

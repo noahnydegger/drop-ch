@@ -56,3 +56,12 @@ for the score definitions, minimum years and matching assumptions.
 - `shared-validation` contains routed scores, random minus hard and summaries.
 - Each manifest records the input archive, metadata checksum, Git state, Python
   source hashes, library versions and run settings. It contains no discharge series.
+
+## Four mini-flood definitions
+
+Run `.venv/bin/python -m iwm_analysis.scripts.05_compare_minima` from the repository
+root. This reads archived predictions only and writes `iwm_results/03c_mini_floods/`.
+Start with `figures/shared__four-definitions__1993-2023.png` and `figures/index.csv`.
+Use `tables/mini__summary.csv` with sample `shared` for paired validation. The
+individual observed windows are in `tables/mini__observed-windows.csv.gz`.
+Each event appears once per model. Do not sum across definitions or models.

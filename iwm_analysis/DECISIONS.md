@@ -48,3 +48,12 @@ matching, gaps, threshold sensitivity and metric priorities before choosing a ro
   wet-year candidates 2005 and others within the record. The selection rule for
   additional wet years is open. The current example plots are illustrative.
 - The researcher chooses the model after review. Test event data remain reserved.
+
+## 2026-12-17 · Alternative mini-flood boundaries
+
+- Keep all four combinations for now. Compare local minima and MQ crossings under
+  long-term and seasonal MQ. Revisit whether to retire MQ crossings after review.
+- For local minima, separate every new rise after a fall, however small. Only label
+  cycles whose peak is strictly above MQ on the peak day and strictly below HQ2.
+  Include the full cycle in hydrograph scoring and only positive excess in excess volume.
+- Keep replies concise. Link to PNG files without embedding them in chat.

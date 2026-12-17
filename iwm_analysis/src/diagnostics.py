@@ -3,13 +3,36 @@
 import numpy as np
 import pandas as pd
 
-from .comparison import MIN_YEARS, calendar, ratio
+from .archive import SPLITS, SUBSETS, gauges
+from .comparison import COVERAGE, MIN_YEARS, calendar, ratio
 from .events import climatology, detect, match, rank_maxima, thresholds
+from .scale import network
 
 LAGS = (1, 3, 5, None)
 DURATIONS = (1, 2, 3)
 DIPS = (0, 1, 2)
 CLASSES = ("mini", "high")
+
+
+def station_data(ds):
+    """Read only routed discharge and delineate samples without using Phase 3 CSVs."""
+    sites = network(ds)
+    gauged = gauges(ds)
+    obs = gauged.Q_obs_m3s.transpose("time", "hru").to_pandas().astype(float)
+    eligible = obs.notna().groupby(obs.index.year).mean() >= COVERAGE
+    sites["years_ref"] = eligible.sum()
+    sites["years_eval"] = eligible.loc[1993:].sum()
+    available = (sites.years_ref >= MIN_YEARS["hq2"]) & (sites.years_eval >= MIN_YEARS["high_flows"])
+    runs = {}
+    for split in SPLITS:
+        run = gauged.sel(model=f"routed_{split}")
+        sites[split] = run.subset.to_pandas().map(SUBSETS)
+        runs[split] = run.Q_pred_m3s.sel(time=slice("1993", "2023")).transpose("time", "hru").to_pandas().astype(float)
+    sites["event_screen"] = available & ~sites[list(SPLITS)].eq("test").any(axis=1)
+    for split in SPLITS:
+        sites[f"{split}_validation"] = sites.event_screen & sites[split].eq("validation")
+    sites["shared"] = sites.random_validation & sites.hard_validation
+    return sites, obs, runs
 
 
 def curves(q):
@@ -79,12 +102,13 @@ def detection_summary(observed, simulated, lag=None):
     }
 
 
-def sensitivity(obs, sim, base, hq2):
+def sensitivity(obs, sim, base, hq2, *, detector=detect):
     """Cross duration, interruption and lag choices for medium floods."""
-    for bridge in DIPS:
+    for bridge in DIPS if detector is detect else (0,):
+        options = {"bridge": bridge} if bridge else {}
         for days in DURATIONS:
-            observed = detect(obs, base, hq2, bridge=bridge, min_days=days)
-            simulated = detect(sim, base, hq2, bridge=bridge, min_days=days)
+            observed = detector(obs, base, hq2, min_days=days, **options)
+            simulated = detector(sim, base, hq2, min_days=days, **options)
             for lag in LAGS:
                 yield {
                     "min_days": days,
@@ -94,7 +118,7 @@ def sensitivity(obs, sim, base, hq2):
                 }
 
 
-def threshold_audit(q, prediction):
+def threshold_audit(q, prediction, *, detector=detect, classes=CLASSES):
     """Compare observed and model-derived thresholds on identical dates and years."""
     obs_bases, obs_hq = curves(q)
     sim_bases, sim_hq = curves(prediction.where(q.notna()))
@@ -102,11 +126,11 @@ def threshold_audit(q, prediction):
     sim = prediction.to_numpy()
     for name, base in obs_bases.items():
         own = sim_bases[name]
-        for flood in CLASSES:
-            high = flood == "high"
-            ref = detect(obs, base, obs_hq, high=high)
+        for flood in classes:
+            options = {"high": True} if flood == "high" else {}
+            ref = detector(obs, base, obs_hq, **options)
             for source, mq, hq in [("observed", base, obs_hq), ("simulated", own, sim_hq)]:
-                pred = detect(sim, mq, hq, high=high)
+                pred = detector(sim, mq, hq, **options)
                 yield {
                     "baseline": name,
                     "flood": flood,

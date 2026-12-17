@@ -133,3 +133,38 @@ at small outlets. Compare 2003, 2018 and 2022 with 2005 and other wet years sele
 using a reproducible criterion still to be agreed. Check local conditions before grouping
 sites by year. Further work includes AG and ZH, low-flow duration, deficit volume, low
 quantiles and annual seven-day minima. Retention experiments require a separate decision.
+
+## Alternative mini-flood definition · Phase 3C
+
+[Local minima](src/events.py#L49) separate daily discharge cycles independently of
+MQ. A fall followed by any rise confirms a local minimum. Ignore zero changes when
+finding reversals. Use the last day of a flat minimum and the first day of a flat
+maximum. Use a half-open daily interval from the starting minimum up to but excluding
+the next minimum. The latter belongs to the following cycle, so no day is counted
+twice. Only cycles between two confirmed minima within a continuous record qualify.
+
+For example, 4, 3, 5, 4, 6, 3, 4 m³/s gives two complete cycles with peaks 5 and 6.
+For MQ 3.5 and HQ2 6, only the first qualifies. Its scored days are 3 and 5 m³/s.
+The 4 m³/s minimum begins the second cycle. Excess for the first cycle is
+(5 − 3.5) × 86,400 = 129,600 m³.
+
+Require MQ on the peak date < peak discharge < daily HQ2. Never label ordinary
+or larger events in this comparison. Compute excess using each day's MQ and clamp
+negative differences to zero. The original MQ-crossing method remains unchanged.
+It can combine multiple peaks, or exclude an entire long excursion reaching HQ2.
+Splitting such a run into local cycles can retain smaller peaks within it.
+
+[The comparison](scripts/05_compare_minima.py) repeats Phase 3B on the same routed
+series and gauges. Use all observed cycle days for the absolute hydrograph error
+and matched events only for peak timing. Different methods change the evaluated
+days and opportunities for overlap. Compare models within one definition.
+For local minima, test the same peak lags and minimum durations without bridging
+any dips. Durations of one and two days as lower bounds yield identical results
+because a confirmed cycle spans at least two days. The separate threshold audit
+recomputes both models' thresholds on paired 1993–2023 dates.
+
+Plots use the Phase 3B gauges and years. For each zoom select the highest observed
+seasonal mini-flood peak in the year closest to 2005, preferring cycles of at least
+three days. Plot all four definitions on the same timeline. Dates in the event
+table refer to the first and last included days, and unlabelled intervals may
+include incomplete or out-of-range events.
