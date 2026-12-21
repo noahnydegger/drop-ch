@@ -1,0 +1,125 @@
+% !TeX root = ../main.tex
+\section{Data and methodology}
+\label{sec:methods}
+
+\subsection{Data and model configurations}
+
+The DROP archive covers \num{21969} DUs in hydrological Switzerland,
+including parts of neighbouring countries \parencite{kraft2026archive}.
+Daily mean discharge records at 273 gauges span 1992--2023.
+Simulations cover 1993--2023.
+
+The routed and instant models estimate local runoff using long short-term
+memory networks. The routed model learns how water moves downstream.
+Two benchmarks provide context for its performance. The instant model sums
+upstream runoff without delay, and the lumped model predicts discharge
+directly from catchment-averaged inputs.
+
+Each model was fitted under two spatial splits (Figure~\ref{fig:splits}).
+Each instant fit also has a second output from untrained routing and
+evaporation networks, used in the original study \parencite{kraft2026archive}.
+The six fits therefore yield eight discharge series.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.96\linewidth]{01_gauge_splits.png}
+    \caption{Spatial splits for all 273 gauges before record screening.
+    The random split withholds individual gauges. The hard split withholds
+    entire catchments, reserving the Rhône for testing. Symbols show the
+    centroids of gauged DUs in Swiss LV95 coordinates.}
+    \label{fig:splits}
+\end{figure}
+
+\subsection{Comparison design}
+
+A qualifying year had at least 90\% valid daily observations. Gaps remained
+unfilled. Daily scores required five qualifying years and high-flow and
+event scores required ten. High-flow days were those on which
+observed discharge equalled or exceeded the gauge's 98th percentile over
+eligible days in 1993--2023.
+Both samples were assessed using root mean square error, percentage bias,
+Nash--Sutcliffe efficiency \parencite{nash1970} and Kling--Gupta efficiency
+\parencite{gupta2009}.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Gauge counts by split. Eligible validation counts exclude gauges
+    assigned to either test set and apply the record-length criteria for each
+    analysis. The last row counts gauges with the same role in both splits.}
+    \label{tab:samples}
+    \small
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Original assignment}
+    & \multicolumn{3}{c}{Eligible validation gauges} \\
+    \cmidrule(lr){2-4}\cmidrule(l){5-7}
+    Split & Training & Validation & Test & Daily & High flows & Mini-floods \\
+    \midrule
+    Random & 163 & 55 & 55 & 46 & 46 & 44 \\
+    Hard   & 179 & 59 & 35 & 46 & 46 & 43 \\
+    Shared & 103 & 10 & 6 & 9 & 9 & 8 \\
+    \bottomrule
+    \end{tabular*}
+\end{table}
+
+Within each split, all models were compared at the same gauges
+and dates in the validation set. To isolate differences between the two routed fits from differences
+in station coverage, all paired comparisons between splits used the eight
+shared gauges eligible for mini-flood analysis (Table~\ref{tab:samples}).
+The selected model was then assessed at its own test gauges. Daily test
+scores had been examined previously, but test events were evaluated only
+after selection.
+
+\subsection{Event definition and performance measures}
+
+For this study, a mini-flood is a complete rise and recession with
+a peak above mean discharge (MQ) and below the two-year return level of daily
+mean discharge (\(\mathrm{HQ}_2\)). A local minimum occurs when discharge
+begins to rise after falling. An event starts on that minimum and ends the
+day before the next minimum. Even a small renewed rise separates events.
+For a flat minimum the last day marks the start, and for a flat peak the first
+day determines the peak date. Events without both boundaries were excluded.
+
+Two MQ thresholds were applied separately on the peak date. Annual MQ is
+the mean of all valid daily observations in qualifying years from 1992 to
+2023. Seasonal MQ is the average, for each calendar date across years, of
+centred 31-day means with at least 28 valid days. Daily \(\mathrm{HQ}_2\)
+was estimated as the median of the annual maxima from at least 20 qualifying
+years. All simulations used the same observed thresholds at each gauge.
+To represent ungauged conditions, a second comparison derived thresholds
+from each simulation, using identical valid dates for both series and at
+least 20 qualifying years during 1993--2023.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.92\linewidth]{02_event_matching_DU_119455.png}
+    \caption{Matching mini-floods at DU~119455 using annual MQ. Bars span
+    all days of qualifying events. The simulated event of 7--14 October
+    overlaps two observed events. It matches the second (hit) because they
+    share four days, compared with three for the first (miss). The simulated
+    event starting on 15 October has no observed match (false alarm).}
+    \label{fig:matching}
+\end{figure}
+
+Observed and simulated events were identified separately and paired one to
+one, starting with the longest overlap (Figure~\ref{fig:matching}). Ties
+were resolved by the smallest absolute peak lag and then by date.
+Each matched pair is a hit. The F1 score equals twice the number of hits
+divided by the sum of observed
+and simulated event counts. Peak timing and duration errors are mean
+absolute differences in days for matched pairs. Event counts and the volume
+above MQ include unmatched events. This volume sums only positive daily
+excesses over MQ, whereas total event volume includes every day of the event.
+
+The primary selection criterion was the mean absolute error normalised by
+mean observed discharge on all observed mini-flood days \(W\), including
+missed events. For simulated and observed daily discharge \(S_t\) and \(O_t\),
+\begin{equation}
+  \mathrm{NMAE}=100\,\frac{\sum_{t\in W}|S_t-O_t|}{\sum_{t\in W}O_t}
+  \quad (\%).
+  \label{eq:nmae}
+\end{equation}
+For each MQ definition, the comparison used the median paired difference
+in NMAE and the number of gauges favouring each model (lower NMAE).
+Each gauge carried equal weight. Peak and total volume errors were the
+median absolute percentage differences across observed events at each gauge.

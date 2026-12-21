@@ -1,0 +1,12 @@
+# Set the filename here when starting a report. Keep main.tex as the root.
+my $report_pdf = "DROP_model_selection.pdf";
+
+# Keep a stable main.pdf for LaTeX Workshop and SyncTeX in the build folder.
+use File::Copy qw(copy);
+$pdf_mode = 1;
+$out_dir = $aux_dir = '.build';
+add_hook('compile_end', sub {
+    return if $compile_status != 0 || $root_filename ne 'main';
+    my $src = "$out_dir/main.pdf";
+    copy($src, $report_pdf) or die "Cannot export $src to $report_pdf: $!";
+});

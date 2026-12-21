@@ -1,0 +1,48 @@
+% !TeX root = ../main.tex
+% Replace this example when starting a report.
+\section{Question}
+How well does a simulated discharge series reproduce a short rise in river flow?
+This example uses three invented daily means to illustrate the calculation.
+The values in Table~\ref{tab:discharge} are for demonstration only.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Daily mean discharge in the illustrative record.}
+    \label{tab:discharge}
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Day & Observed (\unit{\cubic\metre\per\second})
+            & Simulated (\unit{\cubic\metre\per\second}) \\
+        \midrule
+        1 & 2 & 2 \\
+        2 & 4 & 5 \\
+        3 & 6 & 5 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Calculation}
+The efficiency proposed by \textcite{nash1970} compares squared simulation
+errors with the squared deviations of the observations from their mean.
+For observed discharge \(O_t\), simulated discharge \(S_t\) and mean observed
+discharge \(\bar O\), the Nash--Sutcliffe efficiency is
+\begin{equation}
+    \mathrm{NSE}
+    = 1 - \frac{\sum_{t=1}^{n}(S_t-O_t)^2}
+                    {\sum_{t=1}^{n}(O_t-\bar O)^2}.
+    \label{eq:nse}
+\end{equation}
+
+\section{Interpretation}
+The observed mean is \qty{4}{\cubic\metre\per\second}. Equation~\eqref{eq:nse}
+gives \(1-2/8=0.75\). The simulation reproduces the total volume over three
+days but underestimates discharge on the final day by
+\qty{1}{\cubic\metre\per\second}.
+
+% Place PNG or PDF files in Figures/. Uncomment to include a figure.
+% \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=\linewidth]{filename.png}
+%     \caption{Describe the variables, units, sample and symbols.}
+%     \label{fig:example}
+% \end{figure}

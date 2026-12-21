@@ -1,10 +1,26 @@
 # Integrated Water Management · DROP evaluation
 
 Read the [protocol](RESEARCH_PROTOCOL.md) and [decisions](DECISIONS.md) first.
-Start with the [model selection report](reports/01_model_selection.md) for the current
-recommendation and the [Phase 3B diagnostics](PHASE_3B.md) for earlier exploration.
-The report uses relative PNG links and mathematical notation. Open in Markdown preview.
-Its CSV links resolve after generating the local evaluation tables.
+The [LaTeX report](reports/01_model_selection/main.tex) is in progress. The
+[earlier Markdown report](reports/01_model_selection.md) records the selection
+and confirmation results. Its CSV links resolve after generating the local tables.
+
+### Build the report
+
+The report includes the PNGs it uses, so you can compile it without downloading
+the DROP data. With TeX Live, latexmk and Biber installed, run the following
+command from the repository root.
+
+```sh
+(cd iwm_analysis/reports/01_model_selection && latexmk -pdf -synctex=1 main.tex)
+```
+
+The build writes `DROP_model_selection.pdf` beside `main.tex`. Keep the LaTeX
+sources, cited figures and plotting scripts in Git. Compiled PDFs, auxiliary
+files and exploratory outputs stay local. See the [template](reports/template/README.md)
+for instructions on starting a new report.
+
+### Reproduce the analysis
 
 Run from the repository root with the existing DROP environment and the downloaded
 archive at `drop_ch_data/outputs/predictions_combined.zarr`. The scripts read the archive
@@ -19,6 +35,7 @@ directly. They do not use the training log directory or invoke a model.
 .venv/bin/python -m iwm_analysis.scripts.06_model_selection validation
 .venv/bin/python -m iwm_analysis.scripts.06_model_selection confirmation
 .venv/bin/python -m iwm_analysis.scripts.07_selection_figures
+.venv/bin/python -m iwm_analysis.scripts.08_selection_methods
 .venv/bin/python -m pytest -q iwm_analysis/tests tests/test_metrics.py
 ```
 
@@ -44,7 +61,7 @@ attributes describe that HRU only. Upstream area covers the contributing catchme
 Observation statistics use all finite values in the archive. For 1993–2023 a complete
 calendar year requires every day, including leap days. The inventory retains every station. Phase 3 applies the eligibility rules below.
 Files use double underscores to separate scope, content and period. Generated tables, downloaded data and local assistant context stay out of
-Git. The report includes five tracked PNGs for offline viewing.
+Git. The earlier Markdown report includes five tracked PNGs for offline viewing.
 
 ## Phase 3 output guide
 

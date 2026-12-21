@@ -7,12 +7,17 @@ and mini-floods for future water retention studies? Compare the six available co
 using archived daily discharge. No training, inference or modifications to routing are part
 of this evaluation. The [decision log](DECISIONS.md) distinguishes agreements from proposals.
 
+## Spatial terminology
+
+Use **drainage unit (DU)** in prose, tables and figures. Preserve existing DROP
+identifiers such as `hru` in code and when documenting the exact data schema.
+
 ## 1. Inventory and reproduction
 
 Use the [DROP archive](https://doi.org/10.3929/ethz-c-000808810) and its local
-[variable documentation](../drop_ch_data/README.md). Pair daily discharge in m³/s by HRU
+[variable documentation](../drop_ch_data/README.md). Pair daily discharge in m³/s by DU
 identifier and date. Require `has_obs` even when a split code is present. The hard test
-region contains 3,098 HRUs, of which 35 have gauges. Retain all 273 gauges in the inventory.
+region contains 3,098 DUs, of which 35 have gauges. Retain all 273 gauges in the inventory.
 
 - Check the 1992–2023 calendar, observation gaps, coverage and prediction availability.
   Report the longest gap both including and excluding record boundaries. Keep zero flows.
@@ -120,7 +125,7 @@ values. Absolute bias takes the magnitude at each gauge before summarizing.
 ## 3B. Whole-event diagnostics
 
 Use [the Phase 3B methods and findings](PHASE_3B.md) for the paired routed comparison,
-sensitivity to event rules and evidence available for ungauged HRUs. Include complete
+sensitivity to event rules and evidence available for ungauged DUs. Include complete
 observed hydrographs between threshold crossings even when the simulation misses an
 event. Evaluate large and medium events separately. Run the simulated-threshold
 comparison alongside the physical discharge diagnostics.

@@ -1,0 +1,4 @@
+.build/
+*.synctex.gz
+/main.pdf
+/DROP_model_selection.pdf

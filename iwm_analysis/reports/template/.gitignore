@@ -1,0 +1,4 @@
+.build/
+*.synctex.gz
+/main.pdf
+/IWM_report_template.pdf

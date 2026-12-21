@@ -84,3 +84,29 @@ biases of −21.4% and −20.3% matter for retention estimates. Only four sites
 drain at most 25 km². Keep this limitation visible when applying the model.
 The local-minimum test results have now been examined. They cannot provide a
 fresh independent assessment of future changes to the event definition.
+
+## 2026-12-18 · Spatial terminology
+
+Use **drainage unit (DU)** and **drainage units (DUs)** in scientific writing,
+reports, tables and figures, following Section 2.1 of the DROP preprint.
+Retain HRU or `hru` where needed for compatibility with DROP code and data.
+For example, label a table column “DU ID” while reading the archive's `hru`
+coordinate. Both labels refer to the same spatial units in this project.
+
+## 2026-12-21 · Model selection report
+
+Use the [compact LaTeX template](reports/template/main.tex) for the
+[new report](reports/01_model_selection/main.tex). The agreed title is
+“Model selection for high-flow and water retention analyses using DROP in
+hydrological Switzerland”. Aim for 4–5 pages covering the objective, data
+and methodology, model comparison and selection, with an abstract and
+references. Write the abstract last. Review each section with Noah before
+drafting the next. Reserve detailed evaluation and storage estimates for
+later work.
+
+## 2026-12-21 · Report presentation
+
+Keep the LaTeX root named `main.tex` and export `DROP_model_selection.pdf`
+beside it. Keep the series name in running headers only. Include a map of both
+gauge splits, a comparison table and an example of event matching in Data
+and methodology. Use British English and the writing guidance in AGENTS.md.
