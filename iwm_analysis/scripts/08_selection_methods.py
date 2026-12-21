@@ -13,6 +13,7 @@ from rasterio.transform import from_bounds
 from iwm_analysis.src.archive import ARCHIVE, ROOT, SPLITS
 from iwm_analysis.src.comparison import calendar
 from iwm_analysis.src.diagnostics import curves, station_data
+from iwm_analysis.src.du_names import water_bodies
 from iwm_analysis.src.events import match, minima_events
 from iwm_analysis.src.palette import SUBSETS
 from iwm_analysis.src.selection import REPORTS
@@ -124,7 +125,8 @@ def hydrograph(obs, run):
     bands.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
     bands.spines[:].set_visible(False)
     bands.tick_params(length=0)
-    bands.set_xlabel(f"1997   ·   DU {obs.name}", labelpad=4)
+    name = water_bodies([obs.name])[obs.name]
+    bands.set_xlabel(f"1997   ·   DU {obs.name}   ·   {name}", labelpad=4)
     fig.savefig(FIGURES / "02_event_matching_DU_119455.png", dpi=360, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
 

@@ -4,25 +4,26 @@
 
 \subsection{Data and model configurations}
 
-The DROP archive covers \num{21969} DUs in hydrological Switzerland,
-including parts of neighbouring countries \parencite{kraft2026archive}.
-Daily mean discharge records at 273 gauges span 1992--2023.
-Simulations cover 1993--2023.
+Of the \num{21969} DUs in the DROP archive, 273 have daily discharge
+observations \parencite{kraft2026archive}. These records span 1992--2023.
+As simulations begin in 1993, the comparison covers 1993--2023.
 
-The routed and instant models estimate local runoff using long short-term
-memory networks. The routed model learns how water moves downstream.
-Two benchmarks provide context for its performance. The instant model sums
-upstream runoff without delay, and the lumped model predicts discharge
-directly from catchment-averaged inputs.
+To assess what explicit routing contributes to discharge prediction, we
+compare the routed model with two benchmarks. The first, the instant model,
+also estimates local runoff using a long short-term memory network but sums
+upstream runoff without a travel delay. The second, the lumped model,
+predicts outlet discharge directly from catchment-averaged inputs.
 
-Each model was fitted under two spatial splits (Figure~\ref{fig:splits}).
-Each instant fit also has a second output from untrained routing and
-evaporation networks, used in the original study \parencite{kraft2026archive}.
-The six fits therefore yield eight discharge series.
+Each model was fitted under two spatial allocations of gauges to training,
+validation and test sets (Figure~\ref{fig:splits}). These six fits yield eight
+series because each instant fit provides two outputs. Alongside the direct
+sum (Instant sum), we include the series used in the original comparison
+(Instant original), which passes the same runoff through untrained routing
+and evaporation networks \parencite{kraft2026archive}.
 
 \begin{figure}[!ht]
     \centering
-    \includegraphics[width=0.96\linewidth]{01_gauge_splits.png}
+    \includegraphics[width=0.93\linewidth]{01_gauge_splits.png}
     \caption{Spatial splits for all 273 gauges before record screening.
     The random split withholds individual gauges. The hard split withholds
     entire catchments, reserving the Rhône for testing. Symbols show the
@@ -32,14 +33,13 @@ The six fits therefore yield eight discharge series.
 
 \subsection{Comparison design}
 
-A qualifying year had at least 90\% valid daily observations. Gaps remained
-unfilled. Daily scores required five qualifying years and high-flow and
-event scores required ten. High-flow days were those on which
-observed discharge equalled or exceeded the gauge's 98th percentile over
-eligible days in 1993--2023.
-Both samples were assessed using root mean square error, percentage bias,
-Nash--Sutcliffe efficiency \parencite{nash1970} and Kling--Gupta efficiency
-\parencite{gupta2009}.
+We retained calendar years with at least 90\% valid observations and left
+gaps unfilled. Daily scores required five qualifying years. To sample less
+frequent flows, we required ten years for both high-flow and event analyses.
+At each gauge, high-flow days were those with observed discharge at or above
+the 98th percentile of all retained daily values. We calculated the same
+scores for all days and for this subset, including Nash--Sutcliffe efficiency
+\parencite{nash1970} and Kling--Gupta efficiency \parencite{gupta2009}.
 
 \begin{table}[!ht]
     \centering
@@ -62,38 +62,39 @@ Nash--Sutcliffe efficiency \parencite{nash1970} and Kling--Gupta efficiency
     \end{tabular*}
 \end{table}
 
-Within each split, all models were compared at the same gauges
-and dates in the validation set. To isolate differences between the two routed fits from differences
-in station coverage, all paired comparisons between splits used the eight
-shared gauges eligible for mini-flood analysis (Table~\ref{tab:samples}).
-The selected model was then assessed at its own test gauges. Daily test
-scores had been examined previously, but test events were evaluated only
-after selection.
+Within a split, all models were assessed at the same validation gauges on
+the same dates. Because the two splits differ in station coverage, direct
+comparisons between routed configurations used only the eight shared gauges
+eligible for event analysis (Table~\ref{tab:samples}). We reserved event
+scores at test gauges for confirmation after selection, although earlier
+work had already examined daily test scores.
 
 \subsection{Event definition and performance measures}
 
-For this study, a mini-flood is a complete rise and recession with
-a peak above mean discharge (MQ) and below the two-year return level of daily
-mean discharge (\(\mathrm{HQ}_2\)). A local minimum occurs when discharge
-begins to rise after falling. An event starts on that minimum and ends the
-day before the next minimum. Even a small renewed rise separates events.
-For a flat minimum the last day marks the start, and for a flat peak the first
-day determines the peak date. Events without both boundaries were excluded.
+To distinguish individual rises in discharge, we defined each event by two
+successive local minima. A minimum occurs when discharge begins to rise
+after falling. The day of that minimum starts the event, which ends the day
+before the next minimum. Even a small renewed rise therefore separates
+events. We used the last day of a flat minimum and the first day of a flat
+peak, excluding events with incomplete boundaries.
 
-Two MQ thresholds were applied separately on the peak date. Annual MQ is
-the mean of all valid daily observations in qualifying years from 1992 to
-2023. Seasonal MQ is the average, for each calendar date across years, of
-centred 31-day means with at least 28 valid days. Daily \(\mathrm{HQ}_2\)
-was estimated as the median of the annual maxima from at least 20 qualifying
-years. All simulations used the same observed thresholds at each gauge.
-To represent ungauged conditions, a second comparison derived thresholds
-from each simulation, using identical valid dates for both series and at
-least 20 qualifying years during 1993--2023.
+We classified an event as a mini-flood if its peak exceeded mean discharge
+(MQ) on the peak date but remained below the two-year return level of daily
+mean discharge (\(\mathrm{HQ}_2\)). We estimated this upper threshold from
+at least 20 qualifying years in 1992--2023 by interpolating the ranked
+annual maxima at an exceedance probability of 0.5 (the sample median).
+
+Annual MQ is the mean over all valid days in qualifying years. To account
+for seasonality, we also calculated seasonal MQ for each calendar date by
+averaging centred 31-day means across years, with at least 28 valid days per
+window. We applied observed thresholds to all models. A separate comparison
+used thresholds derived from simulations on the same dates as observations
+over at least 20 qualifying years in 1993--2023.
 
 \begin{figure}[!ht]
     \centering
     \includegraphics[width=0.92\linewidth]{02_event_matching_DU_119455.png}
-    \caption{Matching mini-floods at DU~119455 using annual MQ. Bars span
+    \caption{Matching mini-floods at Alpbach (DU~119455) using annual MQ. Bars span
     all days of qualifying events. The simulated event of 7--14 October
     overlaps two observed events. It matches the second (hit) because they
     share four days, compared with three for the first (miss). The simulated
@@ -101,19 +102,18 @@ least 20 qualifying years during 1993--2023.
     \label{fig:matching}
 \end{figure}
 
-Observed and simulated events were identified separately and paired one to
-one, starting with the longest overlap (Figure~\ref{fig:matching}). Ties
-were resolved by the smallest absolute peak lag and then by date.
-Each matched pair is a hit. The F1 score equals twice the number of hits
-divided by the sum of observed
-and simulated event counts. Peak timing and duration errors are mean
-absolute differences in days for matched pairs. Event counts and the volume
-above MQ include unmatched events. This volume sums only positive daily
-excesses over MQ, whereas total event volume includes every day of the event.
+A single simulated rise can span two observed events, as at Alpbach
+(DU~119455) in October 1997 (Figure~\ref{fig:matching}). We therefore matched
+overlapping events one to one, starting with the longest overlap. Ties were
+resolved by the smallest absolute peak lag and then by date. Each match
+counts as a hit. We calculated the F1 score as twice the number of hits
+divided by the sum of observed and simulated event counts. Peak timing
+errors use only matched pairs.
 
-The primary selection criterion was the mean absolute error normalised by
-mean observed discharge on all observed mini-flood days \(W\), including
-missed events. For simulated and observed daily discharge \(S_t\) and \(O_t\),
+Restricting the discharge comparison to hits would omit missed events.
+We therefore used all observed mini-flood days \(W\) for the primary selection
+criterion, the mean absolute error normalised by mean observed discharge
+(NMAE). For simulated and observed daily discharge \(S_t\) and \(O_t\),
 \begin{equation}
   \mathrm{NMAE}=100\,\frac{\sum_{t\in W}|S_t-O_t|}{\sum_{t\in W}O_t}
   \quad (\%).
@@ -123,3 +123,8 @@ For each MQ definition, the comparison used the median paired difference
 in NMAE and the number of gauges favouring each model (lower NMAE).
 Each gauge carried equal weight. Peak and total volume errors were the
 median absolute percentage differences across observed events at each gauge.
+
+For retention, the volume above MQ is of particular interest. We integrated
+the positive difference between daily discharge and MQ over all mini-floods
+in each series, including unmatched events. We expressed biases in this volume
+and event count as percentages of their observed totals.

@@ -7,7 +7,7 @@
 \clubpenalty=10000
 \widowpenalty=10000
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.45em plus 0.1em minus 0.1em}
+\setlength{\parskip}{0.32em plus 0.1em minus 0.1em}
 
 % Equations, SI units, figures and tables
 \usepackage{amsmath,amssymb,siunitx}
@@ -34,6 +34,7 @@
 % Section headings and running header
 \usepackage{titlesec}
 \titlespacing*{\section}{0pt}{10pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{5pt}
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
@@ -43,3 +44,9 @@
 \renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
 \renewcommand{\subsectionmark}[1]{}
 \usepackage[hidelinks]{hyperref}
+
+% Keep captions close to the corresponding table or figure.
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\captionsetup{skip=5pt}
+\renewcommand*{\bibfont}{\fontsize{9.5}{11}\selectfont}

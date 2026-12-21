@@ -1,0 +1,70 @@
+% !TeX root = ../main.tex
+\section{Model comparison}
+\label{sec:comparison}
+
+\subsection{Daily discharge and high flows}
+
+The routed model had the highest median Kling--Gupta efficiency (KGE)
+in both splits, across all days and on high-flow days (Table~\ref{tab:daily}).
+Yet all models tended to underestimate high flows. In the random split,
+the routed model had a less negative median bias than the instantaneous
+sum (\(-19.4\%\) versus \(-23.7\%\)), but a larger median root mean square
+error (RMSE). A smaller bias can thus coexist with larger daily errors.
+
+\begin{table}[!ht]
+\centering
+\caption{Median scores at 46 validation gauges per split (1993--2023).
+High flows start at the observed 98th percentile. KGE and NSE are dimensionless.
+RMSE is in \unit{\cubic\metre\per\second} and bias in per cent.
+Negative bias indicates underestimation.}
+\label{tab:daily}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{All days} & \multicolumn{4}{c}{High-flow days}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Split & Series & KGE & NSE & RMSE & Bias & KGE & NSE & RMSE & Bias\\
+\midrule
+\csname @@input\endcsname Chapters/03_daily_rows.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Median Nash--Sutcliffe efficiency (NSE) was negative for every series on high-flow days. On this subset,
+the reference for NSE is the mean of the observed high flows alone. The
+negative scores indicate that, at a typical gauge, the simulations had
+larger squared errors than that constant reference.
+
+\subsection{Mini-floods}
+
+To assess how well the models reproduced both the rise and recession of
+moderate flows, we compared entire mini-flood hydrographs and event detection
+(Figure~\ref{fig:events}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{03_validation_mini_floods.png}
+\caption{Mini-floods at validation gauges in the random (\(n=44\)) and hard
+(\(n=43\)) splits, using observed thresholds for 1993--2023. Symbols and lines show medians and interquartile ranges.
+NMAE and absolute peak and volume errors use observed events.
+Mean absolute peak lag uses matched pairs. Higher F1 and lower errors indicate better performance.}
+\label{fig:events}
+\end{figure}
+
+In the random split, the routed model had the lowest median NMAE and
+the highest median F1 under both MQ definitions. The difference from the
+lumped model was particularly clear for peak magnitude. With annual MQ,
+the median absolute peak error was about 22\% for the routed model and
+30\% for the lumped model. Peak timing was more similar. For both models,
+the median of the mean absolute peak lags was less than a day.
+
+Under seasonal MQ in the same split, the routed model and the instantaneous
+sum had similar median volume errors despite the lower NMAE of the routed
+model. Overestimation during the rise can offset underestimation during
+the recession in the total volume, whereas both errors contribute to NMAE.
+
+In the hard split, the instantaneous sum had a lower median volume error
+and higher median F1 than the routed model under both MQ definitions.
+As the two splits differ in gauge coverage, their medians alone cannot
+establish which routed model performs better at the same sites.

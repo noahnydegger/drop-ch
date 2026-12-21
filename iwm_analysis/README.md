@@ -36,6 +36,8 @@ directly. They do not use the training log directory or invoke a model.
 .venv/bin/python -m iwm_analysis.scripts.06_model_selection confirmation
 .venv/bin/python -m iwm_analysis.scripts.07_selection_figures
 .venv/bin/python -m iwm_analysis.scripts.08_selection_methods
+.venv/bin/python -m iwm_analysis.scripts.09_model_comparison
+.venv/bin/python -m iwm_analysis.scripts.10_routed_selection
 .venv/bin/python -m pytest -q iwm_analysis/tests tests/test_metrics.py
 ```
 

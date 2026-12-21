@@ -1,0 +1,94 @@
+% !TeX root = ../main.tex
+\section{Model selection}
+\label{sec:selection}
+
+\subsection{Suitability for retention studies}
+
+Tracing the downstream effects of a diversion requires explicit river routing.
+The choice between the two routed models depends on where predictions are needed.
+The hard split tests transfer to entire catchments without training gauges.
+Withholding individual gauges in the random split more closely resembles the
+intended use at ungauged sites within a monitored network.
+
+\subsection{Paired comparison of mini-floods}
+
+For each MQ definition, we compared the two routed models on the same
+observed mini-flood days at each of the eight shared gauges. This allows us
+to assess both the direction and the magnitude of the differences in NMAE.
+
+Routed random had the lower NMAE at seven gauges under annual MQ and six
+under seasonal MQ (Figure~\ref{fig:paired}). The median paired differences
+were \(-7.1\) and \(-4.8\) percentage points, respectively. The largest
+difference occurred at Lac des Brenets (DU~101258), where routed random
+roughly halved the error under both definitions. At the Linthkanal
+(DU~198084), routed hard performed better under both definitions.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{04_paired_routed_validation.png}
+\caption{Mini-flood NMAE at shared validation gauges in 1993--2023, ordered
+by upstream area. Bold values mark the lower error. Bars show differences
+in percentage points (pp) calculated before rounding. Negative values favour
+routed random. Each median summarises eight paired differences. Water-body
+names come from the DROP archive. An asterisk marks a name taken from an
+adjacent reach where the DU has no recorded name.}
+\label{fig:paired}
+\end{figure}
+
+At Alpbach (DU~119455), the smallest catchment, the ranking changed with
+the choice of MQ. The difference was less than half a percentage point in
+either direction, yet this near tie carries the same weight in the gauge
+count as the much larger difference at Lac des Brenets (DU~101258).
+
+\subsection{Decision and confirmation}
+
+We selected \textbf{routed random} because its training design more closely
+represents prediction within a monitored network and it reproduced mini-flood
+hydrographs more accurately at most shared gauges. This comparison of eight sites alone cannot establish
+how accurately the model predicts discharge at individual ungauged outlets.
+At the Seez (DU~188528), for example, routed random had the lower error
+under both definitions, yet its mean absolute error exceeded the mean
+observed discharge during mini-floods.
+
+After selection, we examined event counts and volumes at 45 test gauges
+(Table~\ref{tab:confirmation}). When we applied observed thresholds to both
+series, routed random generally produced too few events and underestimated
+the volume above MQ. At ungauged sites, however, both MQ and
+\(\mathrm{HQ}_2\) will have to be estimated from simulations. We therefore
+repeated the classification of simulated events at the 44 gauges with
+sufficient paired records, keeping the observed events fixed.
+
+\begin{table}[!ht]
+\centering
+\caption{Median test scores for routed random. Errors and biases are in per cent.
+Volume refers to total discharge volume above MQ across mini-floods.
+The threshold comparison requires at least 20 qualifying years of paired data
+in 1993--2023. Obs.\ and Sim.\ denote the threshold source, \(n\) the gauge count.}
+\label{tab:confirmation}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Observed thresholds} &\multicolumn{5}{c}{Threshold comparison}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-10}
+& & & \multicolumn{2}{c}{Signed bias} && \multicolumn{2}{c}{F1} & \multicolumn{2}{c}{Absolute volume bias}\\
+\cmidrule(lr){4-5}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+MQ & \(n\) & NMAE & Count & Volume & \(n\) & Obs. & Sim. & Obs. & Sim.\\
+\midrule
+\csname @@input\endcsname Chapters/04_test_rows.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Using simulated thresholds increased median F1 under both MQ definitions.
+For seasonal MQ, the median absolute bias in volume above MQ fell from
+24.8\% to 16.9\%. These medians describe the magnitude of the bias at
+each gauge, irrespective of its sign. They refer to volumes accumulated
+over the entire record. Overestimation in one event can offset underestimation in
+another, even when the total is close to the observed volume.
+
+We will therefore conduct a more detailed analysis of mini-floods using
+\textbf{routed random}. We will examine how errors in peak discharge, timing
+and duration affect estimates of volume above MQ for individual events,
+with particular attention to small catchments. This assessment will inform
+subsequent estimates of how much water could be diverted and stored.

@@ -1,24 +1,23 @@
 % !TeX root = ../main.tex
 \section{Objective}
 
-Storing water during periods of high river discharge could help meet irrigation
-demand during subsequent dry periods. The potential for storage depends on when
-elevated flows occur, how long they persist and how much water passes a potential
-diversion site. Diverting water at one site also changes the flow available
-downstream. A model used to investigate these effects must therefore represent
-both local runoff generation and the movement of water through the river network.
+Storing river water during periods of high discharge could help meet irrigation
+demand during subsequent dry periods. At a prospective diversion site, the
+volume that could be stored depends on how often flows rise above a given
+threshold, how far they exceed it and how long they remain elevated. Since
+diverting water also reduces the flow reaching downstream users, assessing
+retention across a catchment requires a model that links local runoff to
+discharge throughout the river network.
 
-The Deep Runoff Prediction and Propagation (DROP) framework estimates runoff
-for individual drainage units (DUs) and routes it along the river network
-\parencite{kraft2025drop}. Most DU outlets in hydrological Switzerland lack
-discharge observations. Gauging stations whose records were withheld from
-model training provide a way to assess how well the model reproduces daily
-discharge at ungauged sites within the same river network.
+The Deep Runoff Prediction and Propagation (DROP) framework provides this
+link by estimating runoff for individual drainage units (DUs) and routing it
+downstream \parencite{kraft2025drop}. Most DU outlets in hydrological
+Switzerland are ungauged, so the suitability of DROP for retention studies
+depends on how well it reproduces flow at sites without local training data.
+Gauges withheld from training allow us to assess this ability within the
+existing network.
 
-The objective is to select a routed DROP configuration for investigating
-water retention during periods of elevated discharge in hydrological
-Switzerland. This report compares archived simulations with observed daily
-discharge across the full range of flows, with particular attention to the
-magnitude, timing, duration and frequency of high-flow events. The selected
-model will undergo a more detailed evaluation before it is used to estimate
-how much water could be diverted and stored.
+We therefore compare the two routed DROP models with benchmarks that omit
+explicit routing. We first assess daily discharge and high flows, then examine
+how well the simulations reproduce individual mini-floods. We use the latter
+comparison to select a routed model and examine its performance at test gauges.
