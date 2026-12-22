@@ -26,6 +26,8 @@ def gauge_map(sites):
     """Show original assignments before any record-length or cross-split exclusions."""
     gauges = sites[sites.has_obs]
     units = gpd.read_file(ROOT / "drop_ch_data/hrus.gpkg", columns=["EZGNR"])
+    border = gpd.read_file(ROOT / "iwm_analysis/data/swiss_border.geojson").to_crs(2056)
+    lines = [np.asarray(line.coords) / 1000 for line in border.geometry.explode()]
     if units.crs.to_epsg() != 2056 or set(units.EZGNR) != set(sites.index):
         raise ValueError("The polygon and prediction archives must describe the same LV95 units")
     # Only the background is rasterised. Symbols use the archived DU centroids.
@@ -42,6 +44,8 @@ def gauge_map(sites):
         ax.imshow(
             mask, extent=(left, right, bottom, top), interpolation="nearest", cmap=ListedColormap(["white", "#e5edef"])
         )
+        for i, line in enumerate(lines):
+            ax.plot(*line.T, color="#425568", lw=0.85, zorder=0.5, label="Swiss border" if i == 0 else None)
         for key, (colour, symbol) in SUBSETS.items():
             part = gauges[gauges[split] == key]
             ax.scatter(
@@ -63,7 +67,15 @@ def gauge_map(sites):
         ax.annotate("", (2828, 1305), (2828, 1283), arrowprops={"arrowstyle": "-|>", "color": INK})
         ax.text(2828, 1307, "N", ha="center", fontsize=8)
     axes[0].plot([], [], ls="none", marker="s", mfc="#e5edef", mec="none", ms=9, label="Model domain")
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=4, frameon=False, handletextpad=0.25)
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="lower center",
+        ncols=5,
+        frameon=False,
+        handletextpad=0.35,
+        columnspacing=1.5,
+        handlelength=1.6,
+    )
     fig.savefig(FIGURES / "01_gauge_splits.png", dpi=360, bbox_inches="tight", pad_inches=0.025)
     plt.close(fig)
 

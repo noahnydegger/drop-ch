@@ -2,22 +2,20 @@
 \section{Objective}
 
 Storing river water during periods of high discharge could help meet irrigation
-demand during subsequent dry periods. At a prospective diversion site, the
-volume that could be stored depends on how often flows rise above a given
-threshold, how far they exceed it and how long they remain elevated. Since
-diverting water also reduces the flow reaching downstream users, assessing
-retention across a catchment requires a model that links local runoff to
-discharge throughout the river network.
+demand during subsequent dry periods. Focusing on the highest flows alone
+would overlook more moderate rises in discharge. If sustained for several
+days, a moderate rise can contribute appreciably to the volume above a
+diversion threshold.
+We refer to these intermediate events as mini-floods and define their
+discharge thresholds in Section~\ref{sec:events}.
 
-The Deep Runoff Prediction and Propagation (DROP) framework provides this
-link by estimating runoff for individual drainage units (DUs) and routing it
-downstream \parencite{kraft2025drop}. Most DU outlets in hydrological
-Switzerland are ungauged, so the suitability of DROP for retention studies
-depends on how well it reproduces flow at sites without local training data.
-Gauges withheld from training allow us to assess this ability within the
-existing network.
+Diverting water at one site reduces the flow reaching downstream users.
+The Deep Runoff Prediction and Propagation (DROP) framework links these
+sites by routing runoff from individual drainage units (DUs) through the
+river network \parencite{kraft2025drop}. Most DU outlets in hydrological
+Switzerland are ungauged. We therefore assess how well DROP reproduces
+discharge at gauges withheld from training.
 
-We therefore compare the two routed DROP models with benchmarks that omit
-explicit routing. We first assess daily discharge and high flows, then examine
-how well the simulations reproduce individual mini-floods. We use the latter
-comparison to select a routed model and examine its performance at test gauges.
+We compare routed DROP models with two benchmarks for daily discharge,
+high flows and mini-floods. We then use mini-flood hydrographs to select
+a routed model and assess its performance at test gauges.

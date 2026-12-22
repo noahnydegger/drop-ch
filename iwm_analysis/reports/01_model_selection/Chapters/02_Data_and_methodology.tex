@@ -4,30 +4,32 @@
 
 \subsection{Data and model configurations}
 
-Of the \num{21969} DUs in the DROP archive, 273 have daily discharge
-observations \parencite{kraft2026archive}. These records span 1992--2023.
-As simulations begin in 1993, the comparison covers 1993--2023.
+The DROP archive contains daily discharge observations for 273 of \num{21969}
+DUs from 1992 to 2023. Simulations begin in 1993, giving a common period
+of 1993--2023 \parencite{kraft2026archive}.
 
-To assess what explicit routing contributes to discharge prediction, we
-compare the routed model with two benchmarks. The first, the instant model,
-also estimates local runoff using a long short-term memory network but sums
-upstream runoff without a travel delay. The second, the lumped model,
-predicts outlet discharge directly from catchment-averaged inputs.
+Like routed DROP, the instant model estimates local runoff using a long
+short-term memory network, but sums upstream runoff without a travel delay.
+The lumped model predicts outlet discharge from catchment-averaged inputs.
 
-Each model was fitted under two spatial allocations of gauges to training,
-validation and test sets (Figure~\ref{fig:splits}). These six fits yield eight
-series because each instant fit provides two outputs. Alongside the direct
-sum (Instant sum), we include the series used in the original comparison
-(Instant original), which passes the same runoff through untrained routing
-and evaporation networks \parencite{kraft2026archive}.
+The original preprint evaluated three spatial splits. In the easy catchment
+split (CS-E), the authors withheld the Limmat and Birs catchments for testing
+\parencite{kraft2025drop}. The published archive contains only the random and
+hard splits \parencite{kraft2026archive}, so we restrict our comparison to
+these two splits (Figure~\ref{fig:splits}).
+
+Fitting three models under two splits yielded six fits and eight discharge
+series. Each instant fit provides both the direct sum (Instant sum) and
+the output obtained by passing the same runoff through untrained routing
+and evaporation networks (Instant original) \parencite{kraft2026archive}.
 
 \begin{figure}[!ht]
     \centering
     \includegraphics[width=0.93\linewidth]{01_gauge_splits.png}
-    \caption{Spatial splits for all 273 gauges before record screening.
-    The random split withholds individual gauges. The hard split withholds
-    entire catchments, reserving the Rhône for testing. Symbols show the
-    centroids of gauged DUs in Swiss LV95 coordinates.}
+    \caption{Spatial splits for all 273 gauges before screening. The random
+    split withholds individual gauges. The hard split withholds entire catchments,
+    reserving the Rhône for testing. Symbols mark gauged DU centroids (LV95).
+    The line shows the Swiss border \parencite{swisstopo2026boundaries}.}
     \label{fig:splits}
 \end{figure}
 
@@ -36,10 +38,10 @@ and evaporation networks \parencite{kraft2026archive}.
 We retained calendar years with at least 90\% valid observations and left
 gaps unfilled. Daily scores required five qualifying years. To sample less
 frequent flows, we required ten years for both high-flow and event analyses.
-At each gauge, high-flow days were those with observed discharge at or above
+We defined high-flow days at each gauge as observed discharge at or above
 the 98th percentile of all retained daily values. We calculated the same
-scores for all days and for this subset, including Nash--Sutcliffe efficiency
-\parencite{nash1970} and Kling--Gupta efficiency \parencite{gupta2009}.
+scores, including Nash--Sutcliffe efficiency
+\parencite{nash1970} and Kling--Gupta efficiency \parencite{gupta2009}, for all days and for the high-flow subset.
 
 \begin{table}[!ht]
     \centering
@@ -66,10 +68,10 @@ Within a split, all models were assessed at the same validation gauges on
 the same dates. Because the two splits differ in station coverage, direct
 comparisons between routed configurations used only the eight shared gauges
 eligible for event analysis (Table~\ref{tab:samples}). We reserved event
-scores at test gauges for confirmation after selection, although earlier
-work had already examined daily test scores.
+scores at test gauges for confirmation after model selection.
 
 \subsection{Event definition and performance measures}
+\label{sec:events}
 
 To distinguish individual rises in discharge, we defined each event by two
 successive local minima. A minimum occurs when discharge begins to rise
@@ -102,7 +104,7 @@ over at least 20 qualifying years in 1993--2023.
     \label{fig:matching}
 \end{figure}
 
-A single simulated rise can span two observed events, as at Alpbach
+A single simulated rise can span multiple observed events, as at Alpbach
 (DU~119455) in October 1997 (Figure~\ref{fig:matching}). We therefore matched
 overlapping events one to one, starting with the longest overlap. Ties were
 resolved by the smallest absolute peak lag and then by date. Each match

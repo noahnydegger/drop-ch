@@ -19,6 +19,9 @@ reload the VS Code window.
 3. Add figures to `Figures/` and references to `references.bib`.
    Use `\textcite{key}` for a narrative citation or `\parencite{key}` in parentheses.
    Layout and package settings are in `packages.tex`.
+4. Add a full entry for each external dataset to `references.bib` and cite it
+   where used. In figure captions, use `\parencite{key}` for data sources,
+   including map backgrounds and boundaries. Keep any required source credits.
 
 ## Build from the report folder
 

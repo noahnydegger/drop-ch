@@ -45,6 +45,12 @@ The first script uses xarray, Zarr, NumPy, pandas and Matplotlib. The second imp
 DROP's metric code and needs the project dependencies. Run with `MPLBACKEND=Agg`
 on systems without a display.
 
+Figure 1 uses the Swiss national border from
+[swissBOUNDARIES3D, January 2026](https://data.geo.admin.ch/ch.swisstopo.swissboundaries3d/swissboundaries3d_2026-01/swissboundaries3d_2026-01_2056_5728.shp.zip)
+(© swisstopo). The bundled `data/swiss_border.geojson` contains the boundary of
+the Swiss national territory (TLM_LANDESGEBIET, ICC = CH), simplified in LV95
+with a 250 m tolerance and exported in WGS84. It is for display only.
+
 ## Local outputs
 
 Rerunning a script replaces its named results under `iwm_results/`. Each phase writes
