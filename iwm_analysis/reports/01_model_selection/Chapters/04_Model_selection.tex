@@ -5,23 +5,19 @@
 \subsection{Suitability for retention studies}
 
 Tracing the downstream effects of a diversion requires explicit river routing.
-The choice between the two routed models depends on where predictions are needed.
+The choice between the two models that meet this requirement depends on
+the spatial context in which they will be applied.
 The hard split tests transfer to entire catchments without training gauges.
 Withholding individual gauges in the random split more closely resembles the
 intended use at ungauged sites within a monitored network.
 
 \subsection{Paired comparison of mini-floods}
 
-For each MQ definition, we compared the two routed models on the same
-observed mini-flood days at each of the eight shared gauges. This allows us
-to assess both the direction and the magnitude of the differences in NMAE.
-
-Routed random had the lower NMAE at seven gauges under annual MQ and six
-under seasonal MQ (Figure~\ref{fig:paired}). The median paired differences
-were \(-7.1\) and \(-4.8\) percentage points, respectively. The largest
-difference occurred at Lac des Brenets (DU~101258), where routed random
-roughly halved the error under both definitions. At the Linthkanal
-(DU~198084), routed hard performed better under both definitions.
+Routed random had lower NMAE at seven of eight shared gauges under annual MQ
+and six under seasonal MQ (Figure~\ref{fig:paired}). Median paired differences
+were \(-7.1\) and \(-4.8\) percentage points, respectively. Under both
+definitions, routed random roughly halved the error at Lac des Brenets
+(DU~101258), while routed hard performed better at the Linthkanal (DU~198084).
 
 \begin{figure}[H]
 \centering
@@ -60,32 +56,43 @@ sufficient paired records, keeping the observed events fixed.
 
 \begin{table}[!ht]
 \centering
-\caption{Median test scores for routed random. Errors and biases are in per cent.
-Volume refers to total discharge volume above MQ across mini-floods.
-The threshold comparison requires at least 20 qualifying years of paired data
-in 1993--2023. Obs.\ and Sim.\ denote the threshold source, \(n\) the gauge count.}
+\caption{Median test scores for routed random. Volume refers to the cumulative
+discharge volume above MQ across all mini-floods. Negative bias indicates
+underestimation. The threshold comparison requires at least 20 qualifying years
+of paired data in 1993--2023. Obs.\ and Sim.\ denote thresholds derived from
+observed and simulated discharge, respectively.}
 \label{tab:confirmation}
 \small
-\setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\input{Chapters/04_test_rows}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l
+    S[table-format=2.1] *{2}{S[table-format=-2.1]}
+    *{2}{S[table-format=1.3]} *{2}{S[table-format=2.1,table-column-width=5em]}@{}}
 \toprule
-&\multicolumn{4}{c}{Observed thresholds} &\multicolumn{5}{c}{Threshold comparison}\\
-\cmidrule(lr){2-5}\cmidrule(l){6-10}
-& & & \multicolumn{2}{c}{Signed bias} && \multicolumn{2}{c}{F1} & \multicolumn{2}{c}{Absolute volume bias}\\
-\cmidrule(lr){4-5}\cmidrule(lr){7-8}\cmidrule(l){9-10}
-MQ & \(n\) & NMAE & Count & Volume & \(n\) & Obs. & Sim. & Obs. & Sim.\\
+& \multicolumn{3}{c}{Observed thresholds (\(n=\testGaugeCount\))}
+& \multicolumn{4}{c}{Threshold comparison (\(n=\pairedGaugeCount\))}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-8}
+\multirow{2}{*}{MQ}
+& {\multirow{2}{*}{NMAE (\%)}}
+& {\multirow{2}{*}{\makecell{Event count\\bias (\%)}}}
+& {\multirow{2}{*}{\makecell{Volume\\bias (\%)}}}
+& \multicolumn{2}{c}{F1 (–)} & \multicolumn{2}{c}{Absolute volume bias (\%)}\\
+\cmidrule(lr){5-6}\cmidrule(l){7-8}
+& & & & {Obs.} & {Sim.} & {Obs.} & {Sim.}\\
 \midrule
-\csname @@input\endcsname Chapters/04_test_rows.tex
+\testRows
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Using simulated thresholds increased median F1 under both MQ definitions.
-For seasonal MQ, the median absolute bias in volume above MQ fell from
-24.8\% to 16.9\%. These medians describe the magnitude of the bias at
-each gauge, irrespective of its sign. They refer to volumes accumulated
-over the entire record. Overestimation in one event can offset underestimation in
-another, even when the total is close to the observed volume.
+Using simulated thresholds improved event detection, as indicated by higher
+median F1 scores under both MQ definitions. For seasonal MQ, the median
+absolute bias in volume above MQ decreased from 24.8\% to 16.9\%. This metric
+quantifies the magnitude of the difference between simulated and observed
+volumes accumulated over the entire record, irrespective of the direction
+of the bias. Consequently, overestimation during individual events can
+offset underestimation during others, potentially masking discrepancies
+at the event level.
 
 We will therefore conduct a more detailed analysis of mini-floods using
 \textbf{routed random}. We will examine how errors in peak discharge, timing

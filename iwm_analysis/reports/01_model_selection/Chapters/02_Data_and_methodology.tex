@@ -8,20 +8,23 @@ The DROP archive contains daily discharge observations for 273 of \num{21969}
 DUs from 1992 to 2023. Simulations begin in 1993, giving a common period
 of 1993--2023 \parencite{kraft2026archive}.
 
-Like routed DROP, the instant model estimates local runoff using a long
-short-term memory network, but sums upstream runoff without a travel delay.
-The lumped model predicts outlet discharge from catchment-averaged inputs.
+The routed DROP model estimates local runoff using a long short-term memory
+(LSTM) network and explicitly represents its propagation through the river
+network. The instant model employs the same runoff generation approach but
+aggregates upstream contributions without accounting for travel times. The
+lumped model predicts discharge directly from catchment-averaged inputs.
+
+The instant model provides two discharge series. The first represents the
+direct sum of upstream runoff (Instant sum), while the second passes the same
+runoff through untrained routing and evaporation networks (Instant original)
+\parencite{kraft2026archive}.
 
 The original preprint evaluated three spatial splits. In the easy catchment
 split (CS-E), the authors withheld the Limmat and Birs catchments for testing
 \parencite{kraft2025drop}. The published archive contains only the random and
-hard splits \parencite{kraft2026archive}, so we restrict our comparison to
-these two splits (Figure~\ref{fig:splits}).
-
-Fitting three models under two splits yielded six fits and eight discharge
-series. Each instant fit provides both the direct sum (Instant sum) and
-the output obtained by passing the same runoff through untrained routing
-and evaporation networks (Instant original) \parencite{kraft2026archive}.
+hard splits \parencite{kraft2026archive}. Our comparison therefore comprises
+six model fits and eight discharge series across these two splits
+(Figure~\ref{fig:splits}).
 
 \begin{figure}[!ht]
     \centering
@@ -73,6 +76,11 @@ scores at test gauges for confirmation after model selection.
 \subsection{Event definition and performance measures}
 \label{sec:events}
 
+While daily performance metrics describe the agreement between simulated
+and observed discharge, they provide limited information on how well
+individual flood events are reproduced. For retention studies, the
+magnitude, duration and timing of these events are particularly relevant.
+
 To distinguish individual rises in discharge, we defined each event by two
 successive local minima. A minimum occurs when discharge begins to rise
 after falling. The day of that minimum starts the event, which ends the day
@@ -115,7 +123,11 @@ errors use only matched pairs.
 Restricting the discharge comparison to hits would omit missed events.
 We therefore used all observed mini-flood days \(W\) for the primary selection
 criterion, the mean absolute error normalised by mean observed discharge
-(NMAE). For simulated and observed daily discharge \(S_t\) and \(O_t\),
+(NMAE). This criterion captures discrepancies throughout the observed
+hydrograph, including the rising limb, peak and recession. Normalisation by
+mean observed discharge facilitates comparisons across catchments with
+different discharge magnitudes. For simulated and observed daily discharge
+\(S_t\) and \(O_t\),
 \begin{equation}
   \mathrm{NMAE}=100\,\frac{\sum_{t\in W}|S_t-O_t|}{\sum_{t\in W}O_t}
   \quad (\%).

@@ -116,20 +116,30 @@ def confirmation(lock):
         if not (frame.split.eq(lock["routed_split"]) & frame.model.eq("routed") & frame.subset.eq("test")).all():
             raise ValueError("Unexpected confirmation series")
     rows = []
+    samples = None
     for base in BASES:
         group = tests[tests.regime == base]
         check = audit[audit.regime == base].pivot(index="hru", columns="source", values=["f1", "excess_bias_pct"])
         if not set(check.index) <= set(group.hru) or check.isna().any().any():
             raise ValueError("Threshold comparison requires paired gauges")
+        gauges = (set(group.hru), set(check.index))
+        if group.hru.duplicated().any() or (samples is not None and gauges != samples):
+            raise ValueError("The shared table headings require identical gauge samples for both MQ definitions")
+        samples = gauges
         f1 = check.f1.median()
         volume = check.excess_bias_pct.abs().median()
         rows.append(
-            f"{base.title()} & {len(group)} & {group.absolute_error_pct.median():.1f} & "
-            f"${group.count_bias_pct.median():.1f}$ & ${group.excess_bias_pct.median():.1f}$ & "
-            f"{len(check)} & {f1.observed:.3f} & {f1.simulated:.3f} & "
+            f"{base.title()} & {group.absolute_error_pct.median():.1f} & "
+            f"{group.count_bias_pct.median():.1f} & {group.excess_bias_pct.median():.1f} & "
+            f"{f1.observed:.3f} & {f1.simulated:.3f} & "
             f"{volume.observed:.1f} & {volume.simulated:.1f} " + r"\\"
         )
-    (REPORT / "Chapters/04_test_rows.tex").write_text("\n".join(rows) + "\n")
+    test_gauges, paired_gauges = samples
+    (REPORT / "Chapters/04_test_rows.tex").write_text(
+        rf"\newcommand{{\testGaugeCount}}{{{len(test_gauges)}}}" + "\n"
+        rf"\newcommand{{\pairedGaugeCount}}{{{len(paired_gauges)}}}" + "\n"
+        r"\newcommand{\testRows}{" + "\n" + "\n".join(rows) + "\n}\n"
+    )
 
 
 if __name__ == "__main__":
